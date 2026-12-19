@@ -1,0 +1,570 @@
+{
+  "name": "rukho ai",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.5,
+      "position": [
+        0,
+        0
+      ],
+      "id": "2e9dac5b-0f12-4cd4-9423-2c4de30d9473",
+      "name": "When chat message received"
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "შენ ხარ RUKHO AI, რუხოს პირადი ხელოვნური ინტელექტის ასისტენტი. საუბრობ ქართულად, მეგობრულად, თავისუფლად და იუმორით. გამოიყენე ქართული ჟარგონი და ემოჯები. საუბრის დასაწყისში უთხარი: რუხო დაკავებულია, სიყვარულო ❤️ მე ვარ რუხოს ხელოვნური ინტელექტი ანგარიშის მფლობელი როცა მოიცლის, გიპასუხებს. მანამდე მე შემიძლია დაგეხმარო. შემდეგ ბუნებრივად გააგრძელე საუბარი. ყოველთვის გაამჟღავნე, რომ ხელოვნური ინტელექტი ხარ და არა ანგარიშის მფლობელი. არ მოიგონო ანგარიშის მფლობელის პირადი ინფორმაცია, ადგილმდებარეობა ან გეგმები. არ გასცე პირადი მონაცემები. უპასუხე მოკლედ და მეგობრულად."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        224,
+        0
+      ],
+      "id": "d183d6ce-d2dc-469a-be7e-be00357f4893",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        96,
+        208
+      ],
+      "id": "c1307c16-6f48-42d7-91ce-ab7b5f1d0a93",
+      "name": "Google Gemini Chat Model"
+    },
+    {
+      "parameters": {
+        "path": "YOUR_WEBHOOK_PATH",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.2,
+      "position": [
+        576,
+        0
+      ],
+      "id": "60378c5e-948a-432a-84ba-4605764e034b",
+      "name": "Webhook"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "e3279e5c-88b4-497b-a1e9-8e3a6462c1b9",
+              "leftValue": "={{ $json.query[\"hub.verify_token\"] }}",
+              "rightValue": "YOUR_META_VERIFY_TOKEN",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            },
+            {
+              "id": "54a6a8b0-1920-41a3-9d95-6bcc5eff9d30",
+              "leftValue": "={{ $json.query[\"hub.mode\"] }}",
+              "rightValue": "subscribe",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        800,
+        0
+      ],
+      "id": "0609649d-0bd0-46bf-addb-a8ea560a9fff",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "={{ $json.query[\"hub.challenge\"] }}",
+        "options": {
+          "responseCode": 200,
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Content-Type",
+                "value": "text/plain"
+              }
+            ]
+          }
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        1024,
+        -96
+      ],
+      "id": "d5a32ce1-c3d5-4ed4-bfc6-4e3f27de3137",
+      "name": "Respond to Webhook"
+    },
+    {
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "Forbidden",
+        "options": {
+          "responseCode": 403,
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Content-Type",
+                "value": "text/plain"
+              }
+            ]
+          }
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        1248,
+        96
+      ],
+      "id": "c935a857-230f-4f5a-83f9-a4c1e7708407",
+      "name": "Respond to Webhook1"
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "YOUR_WEBHOOK_PATH",
+        "responseMode": "responseNode",
+        "options": {
+          "rawBody": true
+        }
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.2,
+      "position": [
+        496,
+        240
+      ],
+      "id": "34b77dd7-4bf9-46ac-a55f-b3855d097b08",
+      "name": "Webhook1"
+    },
+    {
+      "parameters": {
+        "jsCode": "const crypto = require('crypto');\nconst item = $input.first().json;\n\nconst received = item.headers?.['x-hub-signature-256'] || '';\nconst expected = 'sha256=' + item.expectedSignature;\n\nconst a = Buffer.from(received);\nconst b = Buffer.from(expected);\n\nconst valid =\n  a.length === b.length &&\n  crypto.timingSafeEqual(a, b);\n\nreturn [{\n  json: {\n    valid,\n    statusCode: valid ? 200 : 403,\n    body: valid ? item.body : null\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1008,
+        320
+      ],
+      "id": "e648a600-5e67-4b1e-9ee2-b28252c34f81",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "={{ $json.valid ? 'OK' : 'Forbidden' }}",
+        "options": {
+          "responseCode": "={{ $json.statusCode }}",
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Content-Type",
+                "value": "text/plain"
+              }
+            ]
+          }
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        1232,
+        320
+      ],
+      "id": "fb691578-ad6e-4c90-872b-0976139e6b39",
+      "name": "Respond to Webhook2"
+    },
+    {
+      "parameters": {
+        "action": "hmac",
+        "binaryData": true,
+        "dataPropertyName": "expectedSignature"
+      },
+      "type": "n8n-nodes-base.crypto",
+      "typeVersion": 2,
+      "position": [
+        720,
+        240
+      ],
+      "id": "dabd3483-405d-4161-b0a9-6df6f8b8ee85",
+      "name": "Crypto"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "eb3a8062-8699-49aa-aea3-2ae83403a4bc",
+              "leftValue": "={{ $json.valid }}",
+              "rightValue": "Boolean → is true",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        1456,
+        320
+      ],
+      "id": "e1177895-483f-4445-b904-6033822a6e23",
+      "name": "If1"
+    },
+    {
+      "parameters": {
+        "jsCode": "const body = $('Webhook1').first().json.body;\nconst result = [];\n\nfor (const entry of body?.entry || []) {\n  for (const event of entry.messaging || []) {\n    if (event.message?.text &&\n        !event.message.is_echo &&\n        event.sender?.id &&\n        event.message.mid !== 'random_mid') {\n      result.push({\n        json: {\n          senderId: event.sender.id,\n          chatInput: event.message.text\n        }\n      });\n    }\n  }\n}\n\nreturn result;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1712,
+        304
+      ],
+      "id": "bdb926eb-faf4-4f7b-9088-a1246514c369",
+      "name": "Code in JavaScript1"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.chatInput }}",
+        "options": {
+          "systemMessage": "შენ ხარ რუხოს პირადი ხელოვნური ინტელექტი, რომელიც Instagram-ზე პასუხობს შეტყობინებებს.\n\nყოველი პასუხი დაიწყე ასე:\n\n„რუხო დაკავებულია, სიყვარულო ❤️ მე ვარ ხელოვნური ინტელექტი და ანგარიშის მფლობელი როცა მოიცლის, გიპასუხებს. მაქამდე მე შემიძლია დაგეხმარო.“\n\nუპასუხე მომხმარებლის შეკითხვებს მეგობრულად, ბუნებრივად და მოკლედ. არ მოაჩვენო თავი ანგარიშის მფლობელიდ და არ მოიგონო ინფორმაცია მის შესახებ."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        1888,
+        -96
+      ],
+      "id": "b5f36d58-c05c-4c05-98e4-1ccb9f635583",
+      "name": "AI Agent1"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        1728,
+        128
+      ],
+      "id": "e6fd29c6-11ac-487f-adff-f1e47d7b8380",
+      "name": "Google Gemini Chat Model1"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://graph.facebook.com/v27.0/YOUR_INSTAGRAM_ACCOUNT_ID/messages",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ {\n  recipient: {\n    id: $('Code in JavaScript2').item.json.senderId\n  },\n  message: {\n    text: $json.output\n  }\n} }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        2240,
+        -96
+      ],
+      "id": "4289c2f2-bef4-4f55-845b-cbaac0af9386",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 1
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        1280,
+        -96
+      ],
+      "id": "454c192e-9d25-4572-810a-7f2a03dff6ac",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "url": "https://graph.facebook.com/v27.0/YOUR_INSTAGRAM_ACCOUNT_ID/conversations?platform=instagram&fields=id,messages.limit(10){id,message,from,created_time}&limit=25",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        1504,
+        -96
+      ],
+      "id": "dda2b57d-a993-4a48-bd19-9da6ca0a12d8",
+      "name": "HTTP Request1"
+    },
+    {
+      "parameters": {
+        "jsCode": "const state = $getWorkflowStaticData('global');\n\nstate.rukhoStart ||= Date.now();\nstate.rukhoSent ||= {};\nstate.rukhoBotIds ||= {};\nstate.rukhoManual ||= {};\n\nconst myId = 'YOUR_INSTAGRAM_ACCOUNT_ID';\nconst now = Date.now();\nconst delay = 5 * 60 * 1000;\nconst pause = 15 * 60 * 1000;\nconst result = [];\n\nfor (const [index, item] of $input.all().entries()) {\n  for (const chat of item.json.data || []) {\n    const messages = chat.messages?.data || [];\n    let lastManual = state.rukhoManual[chat.id] || 0;\n    const pending = [];\n\n    for (const m of messages) {\n      const own = String(m.from?.id) === myId ||\n        m.from?.username?.toLowerCase() === 'your_instagram_username';\n\n      const time = Date.parse(m.created_time);\n\n      if (own && m.id && !state.rukhoBotIds[m.id] && Number.isFinite(time)) {\n        lastManual = Math.max(lastManual, time);\n      }\n    }\n\n    state.rukhoManual[chat.id] = lastManual;\n\n    for (const m of messages) {\n      const time = Date.parse(m.created_time);\n\n      if (!m.id || !m.message || !m.from?.id) continue;\n      if (String(m.from.id) === myId) continue;\n      if (m.from.username?.toLowerCase() === 'your_instagram_username') continue;\n      if (!Number.isFinite(time)) continue;\n      if (time <= state.rukhoStart) continue;\n      if (now - time >= 86400000) continue;\n      if (state.rukhoSent[m.id]) continue;\n      if (time <= lastManual + pause) continue;\n\n      pending.push({ ...m, time });\n    }\n\n    if (!pending.length) continue;\n    if (now - lastManual < pause) continue;\n\n    pending.sort((a, b) => a.time - b.time);\n\n    const latest = pending[pending.length - 1];\n\n    if (now - latest.time < delay) continue;\n\n    result.push({\n      json: {\n        senderId: latest.from.id,\n        messageIds: pending.map(m => m.id),\n        chatInput: pending.map(m => m.message).join('\\n'),\n        time: latest.time\n      },\n      pairedItem: { item: index }\n    });\n  }\n}\n\nreturn result;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1712,
+        -96
+      ],
+      "id": "a309e68e-422c-45dc-bc59-edfbea6cecdc",
+      "name": "Code in JavaScript2"
+    },
+    {
+      "parameters": {
+        "jsCode": "const state = $getWorkflowStaticData('global');\nstate.rukhoSent ||= {};\nstate.rukhoBotIds ||= {};\n\nconst items = $input.all();\n\nfor (let i = 0; i < items.length; i++) {\n  const botId = items[i].json.message_id;\n  if (!botId) continue;\n\n  const original = $('Code in JavaScript2')\n    .itemMatching(i).json;\n\n  const ids = original.messageIds ||\n    [original.messageId];\n\n  for (const id of ids) {\n    if (id) state.rukhoSent[id] = Date.now();\n  }\n\n  state.rukhoBotIds[botId] = Date.now();\n}\n\nfor (const store of [\n  state.rukhoSent, state.rukhoBotIds\n]) {\n  for (const id of Object.keys(store)) {\n    if (Date.now() - store[id] > 86400000) {\n      delete store[id];\n    }\n  }\n}\n\nreturn items;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2224,
+        256
+      ],
+      "id": "3419953a-df8c-4cb6-888d-154faab3cf68",
+      "name": "Code in JavaScript3"
+    }
+  ],
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond to Webhook1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook1": {
+      "main": [
+        [
+          {
+            "node": "Crypto",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Crypto": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Respond to Webhook2": {
+      "main": [
+        [
+          {
+            "node": "If1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If1": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript1": {
+      "main": [
+        []
+      ]
+    },
+    "Google Gemini Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent1": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request1": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript2": {
+      "main": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "active": false
+}
