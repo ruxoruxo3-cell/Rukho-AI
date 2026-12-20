@@ -1,5 +1,5 @@
 {
-  "name": "rukho ai",
+  "name": "Rukho AI - Instagram Assistant",
   "nodes": [
     {
       "parameters": {
@@ -27,7 +27,7 @@
         0
       ],
       "id": "d183d6ce-d2dc-469a-be7e-be00357f4893",
-      "name": "AI Agent"
+      "name": "Test Chat Assistant"
     },
     {
       "parameters": {
@@ -40,7 +40,7 @@
         208
       ],
       "id": "c1307c16-6f48-42d7-91ce-ab7b5f1d0a93",
-      "name": "Google Gemini Chat Model"
+      "name": "Chat Gemini Model"
     },
     {
       "parameters": {
@@ -55,7 +55,7 @@
         0
       ],
       "id": "60378c5e-948a-432a-84ba-4605764e034b",
-      "name": "Webhook"
+      "name": "Verify Subscription"
     },
     {
       "parameters": {
@@ -99,7 +99,7 @@
         0
       ],
       "id": "0609649d-0bd0-46bf-addb-a8ea560a9fff",
-      "name": "If"
+      "name": "Check Verification Token"
     },
     {
       "parameters": {
@@ -124,7 +124,7 @@
         -96
       ],
       "id": "d5a32ce1-c3d5-4ed4-bfc6-4e3f27de3137",
-      "name": "Respond to Webhook"
+      "name": "Return Challenge"
     },
     {
       "parameters": {
@@ -149,7 +149,7 @@
         96
       ],
       "id": "c935a857-230f-4f5a-83f9-a4c1e7708407",
-      "name": "Respond to Webhook1"
+      "name": "Reject Subscription"
     },
     {
       "parameters": {
@@ -167,7 +167,7 @@
         240
       ],
       "id": "34b77dd7-4bf9-46ac-a55f-b3855d097b08",
-      "name": "Webhook1"
+      "name": "Receive Instagram Event"
     },
     {
       "parameters": {
@@ -180,7 +180,7 @@
         320
       ],
       "id": "e648a600-5e67-4b1e-9ee2-b28252c34f81",
-      "name": "Code in JavaScript"
+      "name": "Check Event Signature"
     },
     {
       "parameters": {
@@ -205,7 +205,7 @@
         320
       ],
       "id": "fb691578-ad6e-4c90-872b-0976139e6b39",
-      "name": "Respond to Webhook2"
+      "name": "Acknowledge Event"
     },
     {
       "parameters": {
@@ -220,7 +220,7 @@
         240
       ],
       "id": "dabd3483-405d-4161-b0a9-6df6f8b8ee85",
-      "name": "Crypto"
+      "name": "Compute Event HMAC"
     },
     {
       "parameters": {
@@ -254,11 +254,11 @@
         320
       ],
       "id": "e1177895-483f-4445-b904-6033822a6e23",
-      "name": "If1"
+      "name": "Is Signature Valid"
     },
     {
       "parameters": {
-        "jsCode": "const body = $('Webhook1').first().json.body;\nconst result = [];\n\nfor (const entry of body?.entry || []) {\n  for (const event of entry.messaging || []) {\n    if (event.message?.text &&\n        !event.message.is_echo &&\n        event.sender?.id &&\n        event.message.mid !== 'random_mid') {\n      result.push({\n        json: {\n          senderId: event.sender.id,\n          chatInput: event.message.text\n        }\n      });\n    }\n  }\n}\n\nreturn result;"
+        "jsCode": "const body = $('Receive Instagram Event').first().json.body;\nconst result = [];\n\nfor (const entry of body?.entry || []) {\n  for (const event of entry.messaging || []) {\n    if (event.message?.text &&\n        !event.message.is_echo &&\n        event.sender?.id &&\n        event.message.mid !== 'random_mid') {\n      result.push({\n        json: {\n          senderId: event.sender.id,\n          chatInput: event.message.text\n        }\n      });\n    }\n  }\n}\n\nreturn result;"
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -267,7 +267,7 @@
         304
       ],
       "id": "bdb926eb-faf4-4f7b-9088-a1246514c369",
-      "name": "Code in JavaScript1"
+      "name": "Extract Incoming Text"
     },
     {
       "parameters": {
@@ -284,7 +284,7 @@
         -96
       ],
       "id": "b5f36d58-c05c-4c05-98e4-1ccb9f635583",
-      "name": "AI Agent1"
+      "name": "Draft Instagram Reply"
     },
     {
       "parameters": {
@@ -297,7 +297,7 @@
         128
       ],
       "id": "e6fd29c6-11ac-487f-adff-f1e47d7b8380",
-      "name": "Google Gemini Chat Model1"
+      "name": "Instagram Gemini Model"
     },
     {
       "parameters": {
@@ -307,7 +307,7 @@
         "genericAuthType": "httpBearerAuth",
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ {\n  recipient: {\n    id: $('Code in JavaScript2').item.json.senderId\n  },\n  message: {\n    text: $json.output\n  }\n} }}",
+        "jsonBody": "={{ {\n  recipient: {\n    id: $('Select Pending Conversations').item.json.senderId\n  },\n  message: {\n    text: $json.output\n  }\n} }}",
         "options": {}
       },
       "type": "n8n-nodes-base.httpRequest",
@@ -317,7 +317,7 @@
         -96
       ],
       "id": "4289c2f2-bef4-4f55-845b-cbaac0af9386",
-      "name": "HTTP Request"
+      "name": "Send Instagram Reply"
     },
     {
       "parameters": {
@@ -353,7 +353,7 @@
         -96
       ],
       "id": "dda2b57d-a993-4a48-bd19-9da6ca0a12d8",
-      "name": "HTTP Request1"
+      "name": "Fetch Instagram Conversations"
     },
     {
       "parameters": {
@@ -366,11 +366,11 @@
         -96
       ],
       "id": "a309e68e-422c-45dc-bc59-edfbea6cecdc",
-      "name": "Code in JavaScript2"
+      "name": "Select Pending Conversations"
     },
     {
       "parameters": {
-        "jsCode": "const state = $getWorkflowStaticData('global');\nstate.rukhoSent ||= {};\nstate.rukhoBotIds ||= {};\n\nconst items = $input.all();\n\nfor (let i = 0; i < items.length; i++) {\n  const botId = items[i].json.message_id;\n  if (!botId) continue;\n\n  const original = $('Code in JavaScript2')\n    .itemMatching(i).json;\n\n  const ids = original.messageIds ||\n    [original.messageId];\n\n  for (const id of ids) {\n    if (id) state.rukhoSent[id] = Date.now();\n  }\n\n  state.rukhoBotIds[botId] = Date.now();\n}\n\nfor (const store of [\n  state.rukhoSent, state.rukhoBotIds\n]) {\n  for (const id of Object.keys(store)) {\n    if (Date.now() - store[id] > 86400000) {\n      delete store[id];\n    }\n  }\n}\n\nreturn items;"
+        "jsCode": "const state = $getWorkflowStaticData('global');\nstate.rukhoSent ||= {};\nstate.rukhoBotIds ||= {};\n\nconst items = $input.all();\n\nfor (let i = 0; i < items.length; i++) {\n  const botId = items[i].json.message_id;\n  if (!botId) continue;\n\n  const original = $('Select Pending Conversations')\n    .itemMatching(i).json;\n\n  const ids = original.messageIds ||\n    [original.messageId];\n\n  for (const id of ids) {\n    if (id) state.rukhoSent[id] = Date.now();\n  }\n\n  state.rukhoBotIds[botId] = Date.now();\n}\n\nfor (const store of [\n  state.rukhoSent, state.rukhoBotIds\n]) {\n  for (const id of Object.keys(store)) {\n    if (Date.now() - store[id] > 86400000) {\n      delete store[id];\n    }\n  }\n}\n\nreturn items;"
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -379,7 +379,7 @@
         256
       ],
       "id": "3419953a-df8c-4cb6-888d-154faab3cf68",
-      "name": "Code in JavaScript3"
+      "name": "Record Sent Replies"
     }
   ],
   "connections": {
@@ -387,129 +387,129 @@
       "main": [
         [
           {
-            "node": "AI Agent",
+            "node": "Test Chat Assistant",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Google Gemini Chat Model": {
+    "Chat Gemini Model": {
       "ai_languageModel": [
         [
           {
-            "node": "AI Agent",
+            "node": "Test Chat Assistant",
             "type": "ai_languageModel",
             "index": 0
           }
         ]
       ]
     },
-    "Webhook": {
+    "Verify Subscription": {
       "main": [
         [
           {
-            "node": "If",
+            "node": "Check Verification Token",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "If": {
+    "Check Verification Token": {
       "main": [
         [
           {
-            "node": "Respond to Webhook",
+            "node": "Return Challenge",
             "type": "main",
             "index": 0
           }
         ],
         [
           {
-            "node": "Respond to Webhook1",
+            "node": "Reject Subscription",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Webhook1": {
+    "Receive Instagram Event": {
       "main": [
         [
           {
-            "node": "Crypto",
+            "node": "Compute Event HMAC",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Code in JavaScript": {
+    "Check Event Signature": {
       "main": [
         [
           {
-            "node": "Respond to Webhook2",
+            "node": "Acknowledge Event",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Crypto": {
+    "Compute Event HMAC": {
       "main": [
         [
           {
-            "node": "Code in JavaScript",
+            "node": "Check Event Signature",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Respond to Webhook2": {
+    "Acknowledge Event": {
       "main": [
         [
           {
-            "node": "If1",
+            "node": "Is Signature Valid",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "If1": {
+    "Is Signature Valid": {
       "main": [
         [
           {
-            "node": "Code in JavaScript1",
+            "node": "Extract Incoming Text",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Code in JavaScript1": {
+    "Extract Incoming Text": {
       "main": [
         []
       ]
     },
-    "Google Gemini Chat Model1": {
+    "Instagram Gemini Model": {
       "ai_languageModel": [
         [
           {
-            "node": "AI Agent1",
+            "node": "Draft Instagram Reply",
             "type": "ai_languageModel",
             "index": 0
           }
         ]
       ]
     },
-    "AI Agent1": {
+    "Draft Instagram Reply": {
       "main": [
         [
           {
-            "node": "HTTP Request",
+            "node": "Send Instagram Reply",
             "type": "main",
             "index": 0
           }
@@ -520,40 +520,40 @@
       "main": [
         [
           {
-            "node": "HTTP Request1",
+            "node": "Fetch Instagram Conversations",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "HTTP Request1": {
+    "Fetch Instagram Conversations": {
       "main": [
         [
           {
-            "node": "Code in JavaScript2",
+            "node": "Select Pending Conversations",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Code in JavaScript2": {
+    "Select Pending Conversations": {
       "main": [
         [
           {
-            "node": "AI Agent1",
+            "node": "Draft Instagram Reply",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "HTTP Request": {
+    "Send Instagram Reply": {
       "main": [
         [
           {
-            "node": "Code in JavaScript3",
+            "node": "Record Sent Replies",
             "type": "main",
             "index": 0
           }
@@ -561,10 +561,10 @@
       ]
     }
   },
+  "active": false,
   "settings": {
     "executionOrder": "v1",
     "binaryMode": "separate",
     "availableInMCP": false
-  },
-  "active": false
+  }
 }
