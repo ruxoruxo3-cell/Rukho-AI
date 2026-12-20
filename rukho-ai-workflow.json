@@ -171,7 +171,7 @@
     },
     {
       "parameters": {
-        "jsCode": "const crypto = require('crypto');\nconst item = $input.first().json;\n\nconst received = item.headers?.['x-hub-signature-256'] || '';\nconst expected = 'sha256=' + item.expectedSignature;\n\nconst a = Buffer.from(received);\nconst b = Buffer.from(expected);\n\nconst valid =\n  a.length === b.length &&\n  crypto.timingSafeEqual(a, b);\n\nreturn [{\n  json: {\n    valid,\n    statusCode: valid ? 200 : 403,\n    body: valid ? item.body : null\n  }\n}];"
+        "jsCode": "const crypto = require('crypto');\nconst item = $input.first().json;\n\nconst received = item.headers?.['x-hub-signature-256'] || '';\nconst expected = 'sha256=' + item.expectedSignature;\n\nconst a = Buffer.from(received);\nconst b = Buffer.from(expected);\n\nconst valid =\n  typeof item.expectedSignature === 'string' &&\n  /^[a-f0-9]{64}$/.test(item.expectedSignature) &&\n  typeof received === 'string' &&\n  a.length === b.length &&\n  crypto.timingSafeEqual(a, b);\n\nreturn [{\n  json: {\n    valid,\n    statusCode: valid ? 200 : 403,\n    body: valid ? item.body : null\n  }\n}];"
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -274,7 +274,7 @@
         "promptType": "define",
         "text": "={{ $json.chatInput }}",
         "options": {
-          "systemMessage": "შენ ხარ რუხოს პირადი ხელოვნური ინტელექტი, რომელიც Instagram-ზე პასუხობს შეტყობინებებს.\n\nყოველი პასუხი დაიწყე ასე:\n\n„რუხო დაკავებულია, სიყვარულო ❤️ მე ვარ ხელოვნური ინტელექტი და ანგარიშის მფლობელი როცა მოიცლის, გიპასუხებს. მაქამდე მე შემიძლია დაგეხმარო.“\n\nუპასუხე მომხმარებლის შეკითხვებს მეგობრულად, ბუნებრივად და მოკლედ. არ მოაჩვენო თავი ანგარიშის მფლობელიდ და არ მოიგონო ინფორმაცია მის შესახებ."
+          "systemMessage": "შენ ხარ რუხოს პირადი ხელოვნური ინტელექტი, რომელიც Instagram-ზე პასუხობს შეტყობინებებს.\n\nყოველი პასუხი დაიწყე ასე:\n\n„რუხო დაკავებულია, სიყვარულო ❤️ მე ვარ ხელოვნური ინტელექტი და ანგარიშის მფლობელი როცა მოიცლის, გიპასუხებს. მაქამდე მე შემიძლია დაგეხმარო.“\n\nუპასუხე მომხმარებლის შეკითხვებს მეგობრულად, ბუნებრივად და მოკლედ. ნუ გაასაღებ თავს ანგარიშის მფლობელად და არ მოიგონო ინფორმაცია მის შესახებ."
         }
       },
       "type": "@n8n/n8n-nodes-langchain.agent",
